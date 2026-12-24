@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Omabird helper: publishes the Omarchy palette and feeds it to Thunderbird."""
+import ctypes, json, os, re, select, shlex, struct, subprocess, sys
+from pathlib import Path
+
+NAME = "org.omarchy.omabird"
+ADDON_ID = "omabird@omarchy.local"
+HOME = Path.home()
+CURRENT = HOME / ".local/state/omarchy/current"
+STATE = HOME / ".local/state/omabird/theme.json"
+HOST_MANIFEST = HOME / f".mozilla/native-messaging-hosts/{NAME}.json"
+HOOK = HOME / ".config/omarchy/hooks/theme-set.d/omabird"
+KEYS = ["background", "dark_background", "lighter_background", "foreground",
+        "dark_foreground", "bright_foreground", "muted", "selection", "accent"]
+
+
+def write_atomic(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def sync():
+    colors = CURRENT / "theme/colors.toml"
+    if not colors.is_file():
+        sys.exit(f"omabird: no Omarchy palette at {colors}")
+    try:
+        out = subprocess.run(["omarchy-theme-color", "--file", str(colors), "--all"],
+                             check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError) as error:
+        sys.exit(f"omabird: could not read the Omarchy palette: {error}")
+    values = dict(line.split("\t", 1) for line in out.splitlines() if "\t" in line)
+    palette = {key: values.get(key, "") for key in KEYS}
+    bad = [k for k, v in palette.items() if not re.fullmatch(r"#[0-9a-fA-F]{6}", v)]
+    if bad:
+        sys.exit(f"omabird: theme has no usable color for: {', '.join(bad)}")
+    palette["mode"] = "light" if values.get("mode") == "light" else "dark"
+    name = CURRENT / "theme.name"
+    theme = name.read_text().strip() if name.is_file() else ""
+    write_atomic(STATE, json.dumps({"theme": theme, "palette": palette}))
+
+
+def host():
+    """Native messaging: 4-byte native-endian length, then JSON, on stdout."""
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    libc = ctypes.CDLL(None, use_errno=True)
+    watch = libc.inotify_init1(os.O_CLOEXEC)
+    IN_CLOSE_WRITE, IN_MOVED_TO = 0x8, 0x80
+    if watch < 0 or libc.inotify_add_watch(
+            watch, os.fsencode(STATE.parent), IN_CLOSE_WRITE | IN_MOVED_TO) < 0:
+        sys.exit("omabird: could not watch the state folder")
+    last = None
+    while True:
+        try:
+            data = STATE.read_bytes()
+            json.loads(data)
+        except (OSError, ValueError):
+            data = None
+        if data and data != last:
+            sys.stdout.buffer.write(struct.pack("=I", len(data)) + data)
+            sys.stdout.buffer.flush()
+            last = data
+        ready, _, _ = select.select([0, watch], [], [])
+        if watch in ready:
+            os.read(watch, 65536)
+        if 0 in ready and not os.read(0, 65536):
+            return  # Thunderbird closed the connection
+
+
+def setup():
+    me = Path(__file__).resolve()
+    write_atomic(HOST_MANIFEST, json.dumps({
+        "name": NAME, "description": "Sends the Omarchy theme to Thunderbird",
+        "path": str(me), "type": "stdio", "allowed_extensions": [ADDON_ID]}, indent=2))
+    write_atomic(HOOK, f"#!/bin/bash\nexec {shlex.quote(str(me))} sync\n")
+    HOOK.chmod(0o755)
+    sync()
+    print("Omabird is set up. Now install the add-on file in Thunderbird.")
+
+
+def remove():
+    for path in (HOOK, HOST_MANIFEST, STATE):
+        path.unlink(missing_ok=True)
+    print("Omabird's hook, helper registration and saved colors are removed.")
+
+
+def status():
+    for label, path in (("hook", HOOK), ("helper registration", HOST_MANIFEST), ("colors", STATE)):
+        print(f"{label}: {'ok' if path.is_file() else 'MISSING'} ({path})")
+
+
+if __name__ == "__main__":
+    arg = sys.argv[1] if len(sys.argv) > 1 else ""
+    if arg.endswith(f"{NAME}.json"):  # Thunderbird passes the manifest path
+        host()
+    elif arg in ("sync", "setup", "remove", "status"):
+        globals()[arg]()
+    else:
+        sys.exit("usage: omabird setup|sync|status|remove")

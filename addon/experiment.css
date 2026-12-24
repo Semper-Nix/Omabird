@@ -1,0 +1,130 @@
+:root[lwtheme] {
+  /* Thunderbird 140 surfaces; newer versions still use some of these */
+  --layout-background-0: var(--omarchy-base) !important;
+  --layout-background-1: var(--omarchy-base) !important;
+  --layout-background-2: var(--omarchy-light) !important;
+  --layout-background-3: var(--omarchy-light) !important;
+  --layout-background-4: var(--omarchy-selection) !important;
+  --layout-color-0: var(--omarchy-text) !important;
+  --layout-color-1: var(--omarchy-text) !important;
+  --layout-color-2: color-mix(in srgb, var(--omarchy-text) 85%, var(--omarchy-base)) !important;
+  --layout-color-3: color-mix(in srgb, var(--omarchy-text) 70%, var(--omarchy-base)) !important;
+  --layout-border-0: var(--omarchy-muted) !important;
+  --layout-border-1: var(--omarchy-muted) !important;
+  --layout-border-2: var(--omarchy-muted) !important;
+
+  /* Newer Thunderbird surfaces (absent in 140) */
+  --color-surface-base: var(--omarchy-base) !important;
+  --color-surface-raised: var(--omarchy-light) !important;
+  --color-surface-subtle: var(--omarchy-light) !important;
+  --color-surface-lower: var(--omarchy-dark) !important;
+  --color-surface-deep: var(--omarchy-selection) !important;
+  --color-surface-border: var(--omarchy-muted) !important;
+  --color-surface-border-intense: var(--omarchy-muted) !important;
+  --color-text-base: var(--omarchy-text) !important;
+
+  /* Shared components */
+  --selected-item-color: var(--omarchy-accent) !important;
+  --selected-item-text-color: var(--omarchy-accent-text) !important;
+  --button-background-color: var(--omarchy-light) !important;
+  --button-text-color: var(--omarchy-text) !important;
+  --spaces-bg-color: var(--omarchy-dark) !important;
+
+  /* Folder and message lists */
+  --tree-view-bg: var(--omarchy-base) !important;
+  --tree-view-color: var(--omarchy-text) !important;
+  --tree-pane-background: var(--omarchy-base) !important;
+  --tree-card-background: var(--omarchy-base) !important;
+  --treeitem-background-selected: var(--omarchy-selection) !important;
+  --treeitem-background-hover: var(--omarchy-light) !important;
+
+  /* Tab strip: the window frame color, without the gray wash */
+  --tabs-toolbar-background-color: transparent !important;
+  --chrome-content-separator-color: var(--omarchy-muted) !important;
+
+  /* Hints and avatar letters, which are too faint on some palettes */
+  --search-field-placeholder: color-mix(in srgb, currentColor 75%, transparent) !important;
+  --recipient-avatar-color: var(--omarchy-text) !important;
+  --recipient-avatar-background-color: var(--omarchy-selection) !important;
+
+  /* Unread badges and dots */
+  --folderpane-unread-count-background: var(--omarchy-accent) !important;
+  --folderpane-unread-count-text: var(--omarchy-accent-text) !important;
+  --folderpane-unread-new-count-background: var(--omarchy-accent) !important;
+  --thread-pane-unread-fill: var(--omarchy-accent) !important;
+  --thread-pane-unread-stroke: var(--omarchy-accent) !important;
+
+  /* Calendar */
+  --viewBackground: var(--omarchy-base) !important;
+  --viewWeekendBackground: var(--omarchy-dark) !important;
+
+  /* Thunderbird's blue, used for links, focus and highlights */
+  --color-blue-40: var(--omarchy-link) !important;
+  --color-blue-50: var(--omarchy-link) !important;
+  --color-blue-60: var(--omarchy-link) !important;
+  --color-blue-70: var(--omarchy-link) !important;
+  --color-primary-soft: color-mix(in srgb, var(--omarchy-accent) 15%, var(--omarchy-base)) !important;
+  --color-primary-default: var(--omarchy-link) !important;
+  --color-primary-hover: color-mix(in srgb, var(--omarchy-link) 85%, var(--omarchy-text)) !important;
+  --color-primary-pressed: color-mix(in srgb, var(--omarchy-link) 70%, var(--omarchy-text)) !important;
+  --color-text-brand: var(--omarchy-link) !important;
+  --color-text-highlight: var(--omarchy-link) !important;
+  --color-text-base-inverted: var(--omarchy-base) !important;
+  --color-text-secondary: color-mix(in srgb, var(--omarchy-text) 85%, var(--omarchy-base)) !important;
+  --color-text-muted: color-mix(in srgb, var(--omarchy-text) 70%, var(--omarchy-base)) !important;
+  --color-text-disabled: color-mix(in srgb, var(--omarchy-text) 50%, var(--omarchy-base)) !important;
+
+  /* The gray ramps behind everything not named above. Low numbers are the
+     light end in both modes, so each step is mixed separately per mode. */
+  --color-gray-05: light-dark(color-mix(in srgb, var(--omarchy-text) 0%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 100%, var(--omarchy-base))) !important;
+  --color-gray-10: light-dark(color-mix(in srgb, var(--omarchy-text) 4%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 95%, var(--omarchy-base))) !important;
+  --color-gray-20: light-dark(color-mix(in srgb, var(--omarchy-text) 10%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 88%, var(--omarchy-base))) !important;
+  --color-gray-30: light-dark(color-mix(in srgb, var(--omarchy-text) 18%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 80%, var(--omarchy-base))) !important;
+  --color-gray-40: light-dark(color-mix(in srgb, var(--omarchy-text) 40%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 65%, var(--omarchy-base))) !important;
+  --color-gray-50: light-dark(color-mix(in srgb, var(--omarchy-text) 60%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 45%, var(--omarchy-base))) !important;
+  --color-gray-60: light-dark(color-mix(in srgb, var(--omarchy-text) 72%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 26%, var(--omarchy-base))) !important;
+  --color-gray-70: light-dark(color-mix(in srgb, var(--omarchy-text) 84%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 14%, var(--omarchy-base))) !important;
+  --color-gray-80: light-dark(color-mix(in srgb, var(--omarchy-text) 92%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 6%, var(--omarchy-base))) !important;
+  --color-gray-90: light-dark(color-mix(in srgb, var(--omarchy-text) 100%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 0%, var(--omarchy-base))) !important;
+  --color-ink-10: light-dark(color-mix(in srgb, var(--omarchy-text) 4%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 95%, var(--omarchy-base))) !important;
+  --color-ink-20: light-dark(color-mix(in srgb, var(--omarchy-text) 10%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 88%, var(--omarchy-base))) !important;
+  --color-ink-30: light-dark(color-mix(in srgb, var(--omarchy-text) 18%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 80%, var(--omarchy-base))) !important;
+  --color-ink-40: light-dark(color-mix(in srgb, var(--omarchy-text) 40%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 65%, var(--omarchy-base))) !important;
+  --color-ink-50: light-dark(color-mix(in srgb, var(--omarchy-text) 60%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 45%, var(--omarchy-base))) !important;
+  --color-ink-60: light-dark(color-mix(in srgb, var(--omarchy-text) 72%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 26%, var(--omarchy-base))) !important;
+  --color-ink-70: light-dark(color-mix(in srgb, var(--omarchy-text) 84%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 14%, var(--omarchy-base))) !important;
+  --color-ink-80: light-dark(color-mix(in srgb, var(--omarchy-text) 92%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 6%, var(--omarchy-base))) !important;
+  --color-ink-90: light-dark(color-mix(in srgb, var(--omarchy-text) 100%, var(--omarchy-base)), color-mix(in srgb, var(--omarchy-text) 0%, var(--omarchy-base))) !important;
+}
+
+/* The small month calendar sets its own colors on the element */
+:root[lwtheme] calendar-minimonth {
+  --mmMainBackground: var(--omarchy-light) !important;
+  --mmMainBorderColor: var(--omarchy-muted) !important;
+  --mmBoxBackground: var(--omarchy-selection) !important;
+  --mmBoxBorderColor: var(--omarchy-muted) !important;
+  --mmDayOtherColor: color-mix(in srgb, var(--omarchy-text) 70%, var(--omarchy-light)) !important;
+  --mmDayWeekColor: var(--omarchy-link) !important;
+  --mmDayTodayColor: var(--omarchy-text) !important;
+  --mmDaySelectedColor: var(--omarchy-text) !important;
+}
+
+/* Today's column heading: accent text on an accent tint is hard to read */
+:root[lwtheme] .day-column-today .day-column-heading {
+  color: var(--omarchy-text) !important;
+}
+
+/* The unread dot in the card view uses these greens directly */
+:root[lwtheme] #threadTree {
+  --color-green-40: var(--omarchy-accent) !important;
+  --color-green-50: var(--omarchy-accent) !important;
+  --color-green-60: var(--omarchy-accent) !important;
+}
+
+/* "No contacts available" and similar notes: half transparent by default */
+:root[lwtheme] slot[name="placeholders"] {
+  opacity: 0.85 !important;
+}
+:root[lwtheme] #placeholderCreateContact {
+  color: var(--omarchy-link) !important;
+}

@@ -1,0 +1,84 @@
+# Omabird
+
+Recolors Thunderbird whenever the Omarchy theme changes, without a restart.
+
+Needs Omarchy 4 and the regular Arch package of Thunderbird, version 140 or
+newer. Flatpak and Snap are not supported.
+
+## Install
+
+```bash
+./bin/omabird setup
+mkdir -p dist && rm -f dist/omabird.xpi && (cd addon && python3 -m zipfile -c ../dist/omabird.xpi *)
+```
+
+Then in Thunderbird open **Add-ons and Themes**, choose the gear menu, choose
+**Install Add-on From File**, and pick `dist/omabird.xpi`.
+
+`setup` creates three files and nothing else:
+
+| File | Purpose |
+| --- | --- |
+| `~/.config/omarchy/hooks/theme-set.d/omabird` | Runs `omabird sync` on every theme change |
+| `~/.mozilla/native-messaging-hosts/org.omarchy.omabird.json` | Lets the add-on start the helper |
+| `~/.local/state/omabird/theme.json` | The current colors |
+
+They record where this folder is, so run `setup` again if you move it.
+
+## Update
+
+Run the two install commands again and install the new `dist/omabird.xpi` over
+the old one.
+
+## Remove
+
+Remove Omabird in **Add-ons and Themes**, then run `./bin/omabird remove`.
+
+## Options
+
+**Color emails and the compose window**, in the add-on's preferences, is on by
+default. Turn it off to theme only Thunderbird itself.
+
+## What is not recolored
+
+- **Designed emails**, such as newsletters, keep the sender's colors. In dark
+  themes, newer Thunderbird versions darken them with their own dark message
+  mode. The toggle at the top right of the message turns that off.
+- **Settings and Account Settings** only follow light or dark. Thunderbird does
+  not pass add-on colors to those pages.
+- Warnings, stars, spam and folder types keep their colors, because the color
+  carries meaning.
+
+## Permissions and privacy
+
+`messagesRead` and `compose` are used only for coloring: Thunderbird requires
+them to add CSS to an open email or compose window. Omabird checks whether an
+email is plain or designed. It never reads or sends the text, makes no network
+requests, and never changes an email you send.
+
+## Troubleshooting
+
+- **Nothing changes color:** run `./bin/omabird status`. If something is
+  missing, run `setup` again.
+- **Colors are out of date:** run `./bin/omabird sync` and read its error, if any.
+- **Still nothing:** open **Tools > Developer Tools > Error Console** and search
+  for `Omabird`. "No such native application" means the helper is not
+  registered. The add-on retries at least every 30 seconds.
+- **Part of the window keeps its old color:** find the CSS variable it uses with
+  the Developer Toolbox and add it to `addon/experiment.css`.
+
+## Tests
+
+```bash
+python3 -m unittest discover tests
+node --test tests/
+```
+
+## Contributing
+
+This is my first GitHub project, and I'm still learning. Contributions are
+welcome and encouraged: bug reports, fixes, ideas and code review all help.
+If you suggest a change, a short note on why it's better helps me learn from it.
+
+Open an issue to report a problem or talk through an idea, or send a pull
+request. Please run the tests above first.

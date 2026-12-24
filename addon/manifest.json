@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Omabird",
+  "version": "1.0",
+  "description": "Keeps Thunderbird's colors in sync with the current Omarchy theme.",
+  "browser_specific_settings": {
+    "gecko": { "id": "omabird@omarchy.local", "strict_min_version": "140.0" }
+  },
+  "permissions": ["theme", "storage", "nativeMessaging", "scripting", "messagesRead", "compose"],
+  "background": { "scripts": ["theme.js", "background.js"] },
+  "options_ui": { "page": "options.html" },
+  "theme_experiment": {
+    "stylesheet": "experiment.css",
+    "colors": {
+      "omarchy_base": "--omarchy-base",
+      "omarchy_dark": "--omarchy-dark",
+      "omarchy_light": "--omarchy-light",
+      "omarchy_text": "--omarchy-text",
+      "omarchy_muted": "--omarchy-muted",
+      "omarchy_selection": "--omarchy-selection",
+      "omarchy_accent": "--omarchy-accent",
+      "omarchy_link": "--omarchy-link",
+      "omarchy_accent_text": "--omarchy-accent-text"
+    }
+  }
+}
