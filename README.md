@@ -7,13 +7,18 @@ newer. Flatpak and Snap are not supported.
 
 ## Install
 
-```bash
-./bin/omabird setup
-mkdir -p dist && rm -f dist/omabird.xpi && (cd addon && python3 -m zipfile -c ../dist/omabird.xpi *)
-```
+1. Get the code and set up the helper. Keep the folder: the helper runs from it.
 
-Then in Thunderbird open **Add-ons and Themes**, choose the gear menu, choose
-**Install Add-on From File**, and pick `dist/omabird.xpi`.
+   ```bash
+   git clone https://github.com/Semper-Nix/Omabird.git
+   cd Omabird
+   ./bin/omabird setup
+   ```
+
+2. Download `omabird.xpi` from the
+   [latest release](https://github.com/Semper-Nix/Omabird/releases/latest).
+3. In Thunderbird open **Add-ons and Themes**, choose the gear menu, choose
+   **Install Add-on From File**, and pick `omabird.xpi`.
 
 `setup` creates three files and nothing else:
 
@@ -27,8 +32,8 @@ They record where this folder is, so run `setup` again if you move it.
 
 ## Update
 
-Run the two install commands again and install the new `dist/omabird.xpi` over
-the old one.
+Run `git pull` and `./bin/omabird setup` in the Omabird folder, then install the
+`omabird.xpi` from the latest release over the old one.
 
 ## Remove
 
@@ -66,6 +71,14 @@ requests, and never changes an email you send.
   registered. The add-on retries at least every 30 seconds.
 - **Part of the window keeps its old color:** find the CSS variable it uses with
   the Developer Toolbox and add it to `addon/experiment.css`.
+
+## Build
+
+To build `dist/omabird.xpi` from the code:
+
+```bash
+mkdir -p dist && rm -f dist/omabird.xpi && (cd addon && python3 -m zipfile -c ../dist/omabird.xpi *)
+```
 
 ## Tests
 
