@@ -2,6 +2,12 @@
 
 Recolors Thunderbird whenever the Omarchy theme changes, without a restart.
 
+![Thunderbird in the Tokyo Night theme](screenshots/tokyo-night.png)
+
+| Catppuccin Latte | Gruvbox |
+| --- | --- |
+| ![Thunderbird in the Catppuccin Latte theme](screenshots/catppuccin-latte.png) | ![Thunderbird in the Gruvbox theme](screenshots/gruvbox.png) |
+
 Needs Omarchy 4 and the regular Arch package of Thunderbird, version 140 or
 newer. Flatpak and Snap are not supported.
 
@@ -95,3 +101,22 @@ If you suggest a change, a short note on why it's better helps me learn from it.
 
 Open an issue to report a problem or talk through an idea, or send a pull
 request. Please run the tests above first.
+
+### Trying your changes
+
+`dev/testbird` runs a separate Thunderbird with made-up emails and no internet
+access, so you can test without touching your own mail or desktop theme. It needs
+the same Omarchy and Thunderbird versions as Omabird itself.
+
+```bash
+dev/testbird open gruvbox              # open the test window
+dev/testbird theme nord                # recolor it, from a second terminal
+dev/testbird shots tokyo-night nord    # save screenshots to dist/screenshots
+dev/testbird reset                     # delete the test data
+```
+
+Most colors are in `addon/experiment.css` and `addon/theme.js`. After an edit,
+close the test window and run `open` again to load it.
+
+If you change how something looks, please include a screenshot. The ones in this
+README are in `screenshots/` and were made with `dev/testbird shots`.

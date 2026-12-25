@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""Try Omabird in a throwaway Thunderbird, away from your real mail and theme.
+
+  dev/testbird open [theme]     open the test window with the current addon/ code
+  dev/testbird theme <theme>    recolor the open test window
+  dev/testbird shots <theme>... save screenshots to dist/screenshots, no window
+  dev/testbird reset            delete the test data
+"""
+import base64, json, os, shutil, socket, subprocess, sys, time
+from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
+from email.utils import format_datetime
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+DATA = Path.home() / ".cache/omabird-test"
+SHOTS = REPO / "dist/screenshots"
+THEMES = [Path.home() / ".config/omarchy/themes",
+          Path(os.environ.get("OMARCHY_PATH", "/usr/share/omarchy")) / "themes"]
+
+# Sample mail, newest first: sender, subject, body. A body starting with "<" is HTML.
+MAIL = [
+    ("Maya Chen", "Weekend hiking plans",
+     "Hi!\n\nThe forecast looks great for Saturday. I was thinking we could take the\n"
+     "ridge trail and stop at the lake for lunch.\n\nTrail map: https://example.com/ridge-trail\n\n"
+     "> Are we still on for this weekend?\n> I can bring snacks.\n\n"
+     "Yes to snacks! Meet at 8:30 by the north entrance?\n\nMaya\n"),
+    ("Sam Rivera", "Re: Project notes",
+     '<p>Thanks, these look good. I added two comments in the '
+     '<a href="https://example.com/notes">shared notes</a>.</p>'
+     '<blockquote type="cite">Here is the first draft.</blockquote><p>Sam</p>'),
+    ("Corner Books", "New arrivals this week",
+     '<html><body style="background:#f4efe6;color:#33291c;font-family:sans-serif">'
+     '<table bgcolor="#ffffff" width="520" align="center" cellpadding="24"><tr><td>'
+     '<h1 style="color:#a2461f">New arrivals</h1><p>Fresh fiction, cookbooks and more.</p>'
+     '</td></tr></table></body></html>'),
+    ("City Library", "Your hold is ready for pickup", "Your book is ready at the front desk.\n"),
+    ("Priya Patel", "Dinner on Thursday?", "Trying the new noodle place. Want to come?\n"),
+    ("Jonas Berg", "Photos from the trip", "Finally sorted them. The sunrise ones are my favorite.\n"),
+]
+UNREAD = {1, 3}
+
+PREFS = {
+    "mail.accountmanager.accounts": "account1,account2",
+    "mail.accountmanager.defaultaccount": "account2",
+    "mail.accountmanager.localfoldersserver": "server1",
+    "mail.account.account1.server": "server1",
+    "mail.server.server1.type": "none",
+    "mail.server.server1.hostname": "Local Folders",
+    "mail.server.server1.name": "Local Folders",
+    "mail.server.server1.userName": "nobody",
+    "mail.server.server1.directory-rel": "[ProfD]Mail/Local Folders",
+    "mail.account.account2.server": "server2",
+    "mail.account.account2.identities": "id1",
+    "mail.server.server2.type": "pop3",
+    "mail.server.server2.hostname": "localhost",
+    "mail.server.server2.port": 9,
+    "mail.server.server2.name": "alex@example.com",
+    "mail.server.server2.userName": "alex",
+    "mail.server.server2.login_at_startup": False,
+    "mail.server.server2.check_new_mail": False,
+    "mail.server.server2.directory-rel": "[ProfD]Mail/Test",
+    "mail.identity.id1.fullName": "Alex Example",
+    "mail.identity.id1.useremail": "alex@example.com",
+    "mail.identity.id1.valid": True,
+    "mail.identity.id1.smtpServer": "smtp1",
+    "mail.smtpservers": "smtp1",
+    "mail.smtp.defaultserver": "smtp1",
+    "mail.smtpserver.smtp1.hostname": "localhost",
+    "mail.smtpserver.smtp1.port": 9,
+    "mailnews.default_sort_order": 2,
+    # Skip first-run pages, and send all network traffic to a closed port.
+    "app.donation.eoy.version.viewed": 999,
+    "app.update.enabled": False,
+    "datareporting.policy.dataSubmissionEnabled": False,
+    "mail.inappnotifications.enabled": False,
+    "mail.rights.version": 1,
+    "mail.shell.checkDefaultClient": False,
+    "mail.spotlight.firstRunDone": True,
+    "mailnews.start_page.enabled": False,
+    "network.proxy.type": 1,
+    "network.proxy.http": "127.0.0.1",
+    "network.proxy.http_port": 9,
+    "network.proxy.ssl": "127.0.0.1",
+    "network.proxy.ssl_port": 9,
+    # Load the add-on from the profile folder without asking.
+    "extensions.autoDisableScopes": 0,
+    "extensions.startupScanScopes": 15,
+}
+
+
+def environment(home):
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME")}
+    env.update(HOME=str(home), DBUS_SESSION_BUS_ADDRESS="disabled:", GTK_USE_PORTAL="0",
+               MOZ_CRASHREPORTER_DISABLE="1")
+    return env
+
+
+def set_theme(home, name):
+    source = next((d / name for d in THEMES if (d / name / "colors.toml").is_file()), None)
+    if not source or "/" in name:
+        names = sorted({p.parent.name for d in THEMES for p in d.glob("*/colors.toml")})
+        sys.exit(f"No theme called {name!r}. Themes: {', '.join(names)}")
+    current = home / ".local/state/omarchy/current"
+    (current / "theme").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source / "colors.toml", current / "theme/colors.toml")
+    (current / "theme.name").write_text(name + "\n")
+    subprocess.run([str(REPO / "bin/omabird"), "sync"], env=environment(home), check=True)
+
+
+def write_mail(path):
+    now = datetime.now(timezone.utc)
+    with path.open("wb") as box:
+        for i, (sender, subject, body) in enumerate(MAIL):
+            message = EmailMessage()
+            message["From"] = f"{sender} <{sender.split()[0].lower()}@example.com>"
+            message["To"] = "Alex Example <alex@example.com>"
+            message["Subject"] = subject
+            message["Date"] = format_datetime(now - timedelta(hours=1 + 7 * i))
+            message["Message-ID"] = f"<sample{i}@example.com>"
+            message.set_content(body, subtype="html" if body.startswith("<") else "plain")
+            box.write(b"From - Thu Jan  1 00:00:00 2026\nX-Mozilla-Status: %s\n"
+                      b"X-Mozilla-Status2: 00000000\n" % (b"0000" if i in UNREAD else b"0001"))
+            box.write(message.as_bytes() + b"\n")
+
+
+def prepare(home, theme, **prefs):
+    profile = home / "profile"
+    if not (profile / "Mail/Test/Inbox").is_file():
+        (profile / "Mail/Test").mkdir(parents=True, exist_ok=True)
+        (profile / "Mail/Local Folders").mkdir(exist_ok=True)
+        write_mail(profile / "Mail/Test/Inbox")
+    (profile / "user.js").write_text("".join(
+        f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in {**PREFS, **prefs}.items()))
+    set_theme(home, theme)
+    subprocess.run([str(REPO / "bin/omabird"), "setup"], env=environment(home),
+                   check=True, stdout=subprocess.DEVNULL)
+    (profile / "extensions").mkdir(exist_ok=True)
+    package = profile / "extensions/omabird@omarchy.local.xpi"
+    package.unlink(missing_ok=True)
+    subprocess.run([sys.executable, "-m", "zipfile", "-c", str(package),
+                    *sorted(p.name for p in (REPO / "addon").iterdir())],
+                   cwd=REPO / "addon", check=True)
+    return ["thunderbird", "--no-remote", "--purgecaches", "--profile", str(profile)]
+
+
+def is_open(home):
+    # Thunderbird's "lock" link ends in the process id of whoever holds the profile.
+    try:
+        pid = os.readlink(home / "profile/lock").rsplit("+", 1)[1]
+        return b"omabird-test" in Path(f"/proc/{pid}/cmdline").read_bytes()
+    except (OSError, IndexError):
+        return False
+
+
+def open_window(theme="tokyo-night"):
+    home = DATA / "window"
+    if is_open(home):
+        sys.exit("The test window is already open. Close it first to load your changes.")
+    command = prepare(home, theme)
+    print("Opening the test window. Close it and run this again to load code changes.")
+    subprocess.run(command, env=environment(home))
+
+
+def theme(name):
+    if not is_open(DATA / "window"):
+        sys.exit("The test window is not open. Run: dev/testbird open")
+    set_theme(DATA / "window", name)
+
+
+class Marionette:
+    """Thunderbird's built-in remote control, used only for screenshots."""
+
+    def __init__(self, port, process):
+        for _ in range(300):
+            try:
+                self.socket = socket.create_connection(("127.0.0.1", port), 2)
+                break
+            except OSError:
+                if process.poll() is not None:
+                    sys.exit("Thunderbird closed before it was ready.")
+                time.sleep(0.1)
+        else:
+            sys.exit("Thunderbird did not start in time.")
+        self.socket.settimeout(60)
+        self.count = 0
+        self.read()
+        self.send("WebDriver:NewSession", {})
+        self.send("Marionette:SetContext", {"value": "chrome"})
+
+    def read(self):
+        size = b""
+        while (char := self.socket.recv(1)) != b":":
+            if not char:
+                sys.exit("Thunderbird closed unexpectedly.")
+            size += char
+        data = b""
+        while len(data) < int(size):
+            data += self.socket.recv(int(size) - len(data))
+        return json.loads(data)
+
+    def send(self, command, params):
+        self.count += 1
+        data = json.dumps([0, self.count, command, params]).encode()
+        self.socket.sendall(b"%d:%s" % (len(data), data))
+        reply = self.read()
+        if reply[2]:
+            raise RuntimeError(reply[2]["message"])
+        return reply[3]
+
+    def wait(self, script, what):
+        script = ("const win = Services.wm.getMostRecentWindow('mail:3pane');"
+                  "const tabmail = win?.document.getElementById('tabmail');"
+                  "const pane = tabmail?.currentAbout3Pane;" + script)
+        for _ in range(150):
+            if self.send("WebDriver:ExecuteScript", {"script": script, "args": []})["value"]:
+                return
+            time.sleep(0.2)
+        sys.exit(f"Timed out waiting for {what}.")
+
+
+def rgb(color):
+    return "rgb(%d, %d, %d)" % tuple(bytes.fromhex(color[1:]))
+
+
+def shots(*names):
+    home = DATA / f"shots-{os.getpid()}"
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    process = None
+    try:
+        command = prepare(home, names[0], **{"marionette.port": port,
+                                             "layout.css.devPixelsPerPx": "2"})
+        env = environment(home)
+        env.update(MOZ_REMOTE_ALLOW_SYSTEM_ACCESS="1", MOZ_HEADLESS_WIDTH="2800",
+                   MOZ_HEADLESS_HEIGHT="1760")
+        with (DATA / "shots.log").open("w") as log:
+            process = subprocess.Popen(command + ["--headless", "--marionette"], env=env,
+                                       stdout=log, stderr=log)
+        bird = Marionette(port, process)
+        bird.wait("return !!pane?.folderTree && !!pane.threadTree;", "the main window")
+        bird.wait("""win.moveTo(0, 0); win.resizeTo(1400, 880);
+            const {MailServices} = ChromeUtils.importESModule(
+              "resource:///modules/MailServices.sys.mjs");
+            const inbox = MailServices.accounts.getAccount("account2")
+              .incomingServer.rootFolder.getChildNamed("Inbox");
+            if (pane.gFolder != inbox) pane.displayFolder(inbox);
+            return pane.gDBView?.rowCount == %d;""" % len(MAIL), "the sample mail")
+        bird.wait("""if (pane.threadTree.selectedIndex != 0) pane.threadTree.selectedIndex = 0;
+            const body = pane.messageBrowser.contentWindow.getMessagePaneBrowser()
+              ?.contentDocument?.body;
+            const {folderPaneSplitter, messagePaneSplitter} = pane;
+            if (folderPaneSplitter) folderPaneSplitter.width = 285;
+            if (messagePaneSplitter) messagePaneSplitter.width = 660;
+            return !!body?.textContent.includes("ridge trail")
+              && !win.document.getElementById("statusText")?.value;""", "the open message")
+        SHOTS.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            set_theme(home, name)
+            state = json.loads((home / ".local/state/omabird/theme.json").read_text())
+            bird.wait("""const color = win.getComputedStyle(win.document.documentElement)
+                .getPropertyValue("--omarchy-base").trim();
+                return color == %s;""" % json.dumps(rgb(state["palette"]["background"])),
+                      f"{name} to apply")
+            time.sleep(1.5)  # let color transitions finish
+            image = bird.send("WebDriver:TakeScreenshot", {"full": False})["value"]
+            path = SHOTS / f"{name}.png"
+            path.write_bytes(base64.b64decode(image))
+            print(path)
+    finally:
+        if process and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(15)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        shutil.rmtree(home, ignore_errors=True)
+
+
+def reset():
+    if is_open(DATA / "window"):
+        sys.exit("Close the test window first.")
+    shutil.rmtree(DATA, ignore_errors=True)
+    print("Test data deleted. Screenshots are kept in dist/screenshots.")
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args[:1] == ["open"] and len(args) <= 2:
+        open_window(*args[1:])
+    elif args[:1] == ["theme"] and len(args) == 2:
+        theme(args[1])
+    elif args[:1] == ["shots"] and len(args) >= 2:
+        shots(*args[1:])
+    elif args == ["reset"]:
+        reset()
+    else:
+        sys.exit(__doc__.strip())
