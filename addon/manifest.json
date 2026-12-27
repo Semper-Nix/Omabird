@@ -42,6 +42,15 @@
         "paths": [["omabirdKeys"]],
         "script": "keys.js"
       }
+    },
+    "omabirdSummary": {
+      "schema": "summary.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["omabirdSummary"]],
+        "events": ["startup"],
+        "script": "summary.js"
+      }
     }
   },
   "options_ui": { "page": "options.html" },

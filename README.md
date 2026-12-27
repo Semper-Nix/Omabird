@@ -105,7 +105,9 @@ theme only Thunderbird itself.
 Thunderbird warns that Omabird has **full, unrestricted access** to Thunderbird
 and your computer. Normal add-on features cannot use plain arrow keys, so
 `addon/keys.js` runs inside Thunderbird itself. That file only looks at which
-list is focused, and moves the focus or changes the folder.
+list is focused, moves the focus, changes the folder, selects emails, marks them
+as read or unread, and opens or hides the menu bar. `addon/summary.js` runs there
+too. It passes the theme to the summary you see when several emails are selected.
 
 `messagesRead` and `compose` are used only for coloring: Thunderbird requires
 them to add CSS to an open email or compose window. Omabird checks whether an

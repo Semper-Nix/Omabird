@@ -161,6 +161,12 @@
   }
 }
 
+/* The summary of several selected emails: its unread dots are green by default */
+:root[lwtheme] #messageList {
+  --color-green-50: var(--omarchy-accent) !important;
+  --color-green-60: var(--omarchy-accent) !important;
+}
+
 /* "No contacts available" and similar notes: half transparent by default */
 :root[lwtheme] slot[name="placeholders"] {
   opacity: 0.85 !important;

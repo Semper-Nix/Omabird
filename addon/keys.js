@@ -303,19 +303,29 @@ function nowhere(win, tab) {
 }
 
 /**
- * Menus claim Alt with a letter first, such as Alt+T for Tools. Returns the
- * shortcut of ours that these keys belong to, so that it can go before them.
+ * Menus claim Alt with a letter first, such as Alt+T for Tools, and the email
+ * list claims Alt with an arrow. Returns the shortcut of ours that these keys
+ * belong to, so that it can go before them.
  */
 function ownShortcut(event) {
   const wanted = [event.altKey && "alt", event.shiftKey && "shift", event.ctrlKey && "accel",
     event.metaKey && "meta"].filter(Boolean).join();
-  return [...event.currentTarget.document.querySelectorAll(`#${KEYSET} > key[key]`)].find(key =>
-    key.getAttribute("key").toUpperCase() === event.key.toUpperCase() &&
+  const name = event.key.toUpperCase();
+  return [...event.currentTarget.document.querySelectorAll(`#${KEYSET} > key`)].find(key =>
+    (key.getAttribute("key")?.toUpperCase() === name ||
+      key.getAttribute("keycode") === name.replace("ARROW", "VK_")) &&
     key.getAttribute("modifiers").split(/[ ,]+/).sort().join() === wanted.split(",").sort().join());
 }
 
+function inMailList(win) {
+  const pane = currentPane(win);
+  return !!pane && win.document.activeElement === currentTab(win).chromeBrowser &&
+    pane.document.activeElement === pane.threadTree?.table.body;
+}
+
 function onKeyDown(event) {
-  if (event.altKey && event.key.length === 1) {
+  if (event.altKey && (event.key.length === 1 ||
+    (event.key.startsWith("Arrow") && inMailList(event.currentTarget)))) {
     const shortcut = ownShortcut(event);
     if (!shortcut) return;
     event.preventDefault();
