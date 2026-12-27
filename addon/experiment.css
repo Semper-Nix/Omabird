@@ -144,6 +144,16 @@
     }
   }
 
+  /* Where you are while marking emails with X, if that one is not marked */
+  &:focus-within .card-layout.current:not(.selected) .card-container {
+    outline: 2px solid var(--omarchy-text) !important;
+    outline-offset: -2px;
+  }
+  &:focus-within .table-layout.current:not(.selected) {
+    outline: 2px solid var(--omarchy-text) !important;
+    outline-offset: -2px;
+  }
+
   /* The table view selects with solid accent, so unread rows get a light tint.
      The dot stays, because there it is a button. */
   & .table-layout:is([data-properties~="unread"], .collapsed[data-properties~="hasUnread"]):not(.selected) {

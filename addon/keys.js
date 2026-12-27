@@ -83,7 +83,7 @@ function readState(win, pane) {
   const body = messageBody(pane);
   const row = pane.folderTree.selectedRow;
   const { threadTree, gDBView: view } = pane;
-  const index = threadTree.selectedIndex;
+  const index = isMarking(pane) ? threadTree.currentIndex : threadTree.selectedIndex;
   const isThread = !!view && index >= 0 && index < view.rowCount && view.isContainer(index);
   const threadOpen = isThread && view.isContainerOpen(index);
 
@@ -114,6 +114,54 @@ function readState(win, pane) {
     inThread: threadOpen || (!!view && index >= 0 && index < view.rowCount && view.getLevel(index) > 0),
     messageVisible: !!body && threadTree.selectedIndices.length === 1,
   };
+}
+
+/** Identifies the selected emails, even when new mail moves them down. */
+function selectionId({ threadTree, gDBView: view }) {
+  return view ? threadTree.selectedIndices.map(index => view.getKeyAt(index)).sort().join() : "";
+}
+
+/**
+ * Marking starts with X. It ends by itself when the selection changes in any
+ * other way, such as a click, deleting, or opening another folder.
+ */
+function isMarking(pane) {
+  return !!pane.omabirdMarks && pane.omabirdMarks === selectionId(pane);
+}
+
+/** X marks emails one by one. Returns whether the key was used. */
+function markWithKey(event, pane) {
+  const { threadTree, gDBView: view } = pane;
+  if (!view || pane.document.activeElement !== threadTree.table.body) return false;
+  const index = threadTree.currentIndex;
+  const marking = isMarking(pane);
+  if (event.key.toLowerCase() === "x") {
+    if (index < 0 || index >= view.rowCount) return false;
+    // The first X keeps the email you are on, which is already selected.
+    if (marking || !threadTree.selectedIndices.includes(index)) {
+      threadTree.toggleSelectionAtIndex(index);
+    }
+    pane.omabirdMarks = selectionId(pane);
+    return true;
+  }
+  if (!marking) return false;
+  if (event.key === "Escape") {
+    pane.omabirdMarks = "";
+    threadTree.selectedIndex = index;
+    return true;
+  }
+  if (event.key === "ArrowLeft" && view.getLevel(index) > 0) {
+    // Thunderbird would select the first email of the conversation instead.
+    threadTree.currentIndex = view.getParentIndex(index);
+    return true;
+  }
+  if (["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key)) {
+    // Thunderbird moves without selecting while Ctrl is held.
+    threadTree.handleEvent({ type: "keydown", key: event.key, ctrlKey: true,
+      target: threadTree.table.body, preventDefault() {} });
+    return true;
+  }
+  return false;
 }
 
 /** An open menu must keep its own arrow keys. */
@@ -275,7 +323,8 @@ function onKeyDown(event) {
     if (!event.repeat) shortcut.doCommand();
     return;
   }
-  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+  const isArrow = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key);
+  if (!isArrow && !["x", "X", "Escape", "Home", "End", "PageUp", "PageDown"].includes(event.key)) return;
   if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey || event.isComposing) return;
   const win = event.currentTarget;
   const tab = currentTab(win);
@@ -283,6 +332,13 @@ function onKeyDown(event) {
   const inner = (tab.chromeBrowser ?? tab.browser)?.contentDocument;
   const pane = currentPane(win);
   if (menuOpen(win.document, inner, pane?.messageBrowser?.contentDocument)) return;
+
+  if (pane && win.document.activeElement === tab.chromeBrowser && markWithKey(event, pane)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+  if (!isArrow) return;
 
   if (iconsVisible(win) && win.gSpacesToolbar.element?.contains(win.document.activeElement)) {
     if (event.key !== "ArrowRight" || !enterTab(win)) return;

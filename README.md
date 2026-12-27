@@ -63,6 +63,7 @@ Thunderbird opens on your inbox with the folder list ready for the keyboard.
 | Right | Folders → emails → open email. Opens a closed account, folder or conversation first |
 | Left | Back again. Closes an open conversation first |
 | Alt+Down / Alt+Up | Next or previous account's inbox |
+| X | Mark an email, to select several. Move with the arrows, press X on the next one, and Esc to clear |
 | Alt+R | Mark the selected emails as read or unread |
 | Alt+T | Open the menu bar (File, Edit, View…) |
 | Alt+Shift+T | Show or hide the menu bar for good |
@@ -77,6 +78,8 @@ arrow keys then work there too:
 - **Chat:** Right goes from the list to the conversation.
 
 Tapping Alt by itself no longer opens the menu bar. Alt+T replaces it.
+
+Delete, archive, Alt+R and so on then apply to all the emails you marked with X.
 
 To change the Alt shortcuts, open **Add-ons and Themes**, choose the gear menu,
 then **Manage Extension Shortcuts**.
