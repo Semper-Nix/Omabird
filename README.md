@@ -1,8 +1,8 @@
 # Omabird
 
 Recolors Thunderbird whenever the Omarchy theme changes, without a restart, and
-lets you move around your mail with the arrow keys. Unread emails stand out in
-your theme's accent color.
+lets you use your mail, calendar and contacts from the keyboard. Unread emails
+stand out in your theme's accent color.
 
 ![Thunderbird in the Ethereal theme](screenshots/ethereal.png)
 
@@ -46,6 +46,10 @@ From version 1.1.1 on, Thunderbird updates the add-on by itself. To update from
 The helper is not part of that. If the release notes say it changed, run
 `git pull` and `./bin/omabird setup` in the Omabird folder.
 
+To see what changed, open Omabird in **Add-ons and Themes** and choose
+**Release Notes**, or look at the
+[releases page](https://github.com/Semper-Nix/Omabird/releases).
+
 To turn automatic updates off, open Omabird in **Add-ons and Themes** and set
 **Allow automatic updates** to **Off**.
 
@@ -63,10 +67,16 @@ Thunderbird opens on your inbox with the folder list ready for the keyboard.
 | Right | Folders → emails → open email. Opens a closed account, folder or conversation first |
 | Left | Back again. Closes an open conversation first |
 | Alt+Down / Alt+Up | Next or previous account's inbox |
-| X | Mark an email, to select several. Move with the arrows, press X on the next one, and Esc to clear |
+| X | Mark or unmark an email, to select several |
+| Esc | Clear the marks |
 | Alt+R | Mark the selected emails as read or unread |
 | Alt+T | Open the menu bar (File, Edit, View…) |
 | Alt+Shift+T | Show or hide the menu bar for good |
+
+**Selecting several emails:** press X on an email, move with the arrows, and press
+X on the next one. An outline shows where you are. Delete, archive, Alt+R and so
+on then apply to all the marked emails. Shift+Up and Shift+Down select emails that
+are next to each other.
 
 **Other tabs:** press Left at the top of the folder list to reach the icon bar.
 Up and Down choose an icon, Enter opens it, and Right goes back into the tab. The
@@ -79,16 +89,14 @@ arrow keys then work there too:
 
 Tapping Alt by itself no longer opens the menu bar. Alt+T replaces it.
 
-Delete, archive, Alt+R and so on then apply to all the emails you marked with X.
-
 To change the Alt shortcuts, open **Add-ons and Themes**, choose the gear menu,
 then **Manage Extension Shortcuts**.
 
 ## Options
 
 **Arrow key navigation** and **Color emails and the compose window** are switches
-in the add-on's preferences. Both are on by default. Turn the second one off to
-theme only Thunderbird itself.
+in the add-on's preferences. Both are on by default. The first one also controls X
+and the Alt shortcuts. Turn the second one off to theme only Thunderbird itself.
 
 ## What is not recolored
 
@@ -113,7 +121,8 @@ too. It passes the theme to the summary you see when several emails are selected
 them to add CSS to an open email or compose window. Omabird checks whether an
 email is plain or designed. It never reads or sends the text, makes no network
 requests, and never changes an email you send. Thunderbird itself contacts GitHub
-to look for new versions of Omabird, unless you turn automatic updates off.
+to look for new versions of Omabird, unless you turn automatic updates off, and
+to show the release notes when you open them.
 
 ## Troubleshooting
 
@@ -167,8 +176,8 @@ dev/testbird shots tokyo-night nord    # save screenshots to dist/screenshots
 dev/testbird reset                     # delete the test data
 ```
 
-Most colors are in `addon/experiment.css` and `addon/theme.js`, and the arrow keys
-are in `addon/keys.js`. After an edit, close the test window and run `open` again
+Most colors are in `addon/experiment.css` and `addon/theme.js`, and the keyboard
+shortcuts are in `addon/keys.js`. After an edit, close the test window and run `open` again
 to load it.
 
 If you change how something looks, please include a screenshot. The ones in this
