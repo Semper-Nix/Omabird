@@ -114,11 +114,41 @@
   color: var(--omarchy-text) !important;
 }
 
-/* The unread dot in the card view uses these greens directly */
+/* Unread emails: a solid accent background instead of the small dot. A closed
+   conversation with an unread reply counts as unread ("collapsed"). The selected
+   email keeps its own background, so there the dot still marks it as unread. */
 :root[lwtheme] #threadTree {
   --color-green-40: var(--omarchy-accent) !important;
   --color-green-50: var(--omarchy-accent) !important;
   --color-green-60: var(--omarchy-accent) !important;
+
+  & .card-layout:is([data-properties~="unread"], .collapsed[data-properties~="hasUnread"]):not(.selected) {
+    --tree-card-background: var(--omarchy-accent) !important;
+
+    & .card-container :not(.tag-icon) {
+      color: var(--omarchy-accent-text) !important;
+    }
+    /* The replies button */
+    & button.twisty {
+      background-color: transparent !important;
+      border-color: currentColor !important;
+      opacity: 1 !important;
+
+      &::before {
+        content: none !important;
+      }
+    }
+    &:not([data-properties~="new"]) {
+      --read-status-fill: transparent !important;
+      --read-status-stroke: transparent !important;
+    }
+  }
+
+  /* The table view selects with solid accent, so unread rows get a light tint.
+     The dot stays, because there it is a button. */
+  & .table-layout:is([data-properties~="unread"], .collapsed[data-properties~="hasUnread"]):not(.selected) {
+    background-color: color-mix(in srgb, var(--omarchy-accent) 20%, var(--omarchy-base)) !important;
+  }
 }
 
 /* "No contacts available" and similar notes: half transparent by default */
