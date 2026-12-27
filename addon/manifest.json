@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Omabird",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Matches Thunderbird to the current Omarchy theme and adds arrow key navigation.",
   "browser_specific_settings": {
     "gecko": {
