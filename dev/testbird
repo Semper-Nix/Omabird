@@ -6,7 +6,7 @@
   dev/testbird shots <theme>... save screenshots to dist/screenshots, no window
   dev/testbird reset            delete the test data
 """
-import base64, json, os, shutil, socket, subprocess, sys, time
+import base64, json, os, shutil, socket, sqlite3, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import format_datetime
@@ -52,6 +52,13 @@ FOLDERS = {
     "Work/Projects": [("Dana Lee", "Project kickoff", "Here is the plan.\n")],
     "Work/Projects.sbd/Website": [("Omar Haddad", "New header", "Two options to compare.\n")],
 }
+
+CONTACTS = ["Maya Chen", "Sam Rivera", "Priya Patel", "Jonas Berg", "Dana Lee", "Omar Haddad"]
+
+# Sample events: days from today, hour, title.
+EVENTS = [(0, 9, "Coffee with Maya"), (1, 13, "Lunch with Priya"), (3, 10, "Library pickup"),
+          (6, 8, "Hike: ridge trail"), (8, 15, "Project review")]
+CALENDAR = "calendar.registry.0b1d5a52-6a3f-4c0e-9d5e-0a1b2c3d4e5f"
 
 PREFS = {
     "mail.accountmanager.accounts": "account1,account2,account3",
@@ -151,6 +158,38 @@ def write_mail(path, mail):
             box.write(message.as_bytes() + b"\n")
 
 
+def write_contacts(path):
+    with sqlite3.connect(path) as book:
+        book.executescript("""
+            CREATE TABLE properties (card TEXT, name TEXT, value TEXT);
+            CREATE TABLE lists (uid TEXT PRIMARY KEY, name TEXT, nickName TEXT, description TEXT);
+            CREATE TABLE list_cards (list TEXT, card TEXT, PRIMARY KEY(list, card));
+            CREATE INDEX properties_card ON properties(card);
+            CREATE INDEX properties_name ON properties(name);
+            PRAGMA user_version = 4;""")
+        for i, name in enumerate(CONTACTS):
+            first, last = name.split()
+            email = f"{first.lower()}@example.com"
+            card = (f"BEGIN:VCARD\r\nVERSION:4.0\r\nUID:sample{i}\r\nFN:{name}\r\n"
+                    f"N:{last};{first};;;\r\nEMAIL;PREF=1:{email}\r\nEND:VCARD\r\n")
+            book.executemany("INSERT INTO properties VALUES (?, ?, ?)", [
+                (f"sample{i}", key, value) for key, value in (
+                    ("DisplayName", name), ("FirstName", first), ("LastName", last),
+                    ("PrimaryEmail", email), ("_vCard", card))])
+    book.close()
+
+
+def write_events(path):
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Omabird//testbird//EN"]
+    for i, (days, hour, title) in enumerate(EVENTS):
+        day = f"{datetime.now() + timedelta(days=days):%Y%m%d}"
+        lines += ["BEGIN:VEVENT", f"UID:sample{i}", f"DTSTAMP:{day}T000000Z", f"SUMMARY:{title}",
+                  f"DTSTART:{day}T{hour:02}0000", f"DTEND:{day}T{hour + 1:02}0000", "END:VEVENT"]
+    for i, title in enumerate(["Return library books", "Pack for the hike"]):
+        lines += ["BEGIN:VTODO", f"UID:task{i}", "DTSTAMP:20260101T000000Z", f"SUMMARY:{title}", "END:VTODO"]
+    path.write_text("\r\n".join([*lines, "END:VCALENDAR", ""]))
+
+
 def prepare(home, theme, **prefs):
     profile = home / "profile"
     (profile / "Mail/Local Folders").mkdir(parents=True, exist_ok=True)
@@ -159,6 +198,13 @@ def prepare(home, theme, **prefs):
         if not path.is_file():
             path.parent.mkdir(parents=True, exist_ok=True)
             write_mail(path, mail)
+    if not (profile / "abook.sqlite").exists():
+        write_contacts(profile / "abook.sqlite")
+    if not (profile / "sample.ics").exists():
+        write_events(profile / "sample.ics")
+    prefs |= {f"{CALENDAR}.type": "ics", f"{CALENDAR}.name": "Sample",
+              f"{CALENDAR}.calendar-main-in-composite": True,
+              f"{CALENDAR}.uri": (profile / "sample.ics").as_uri()}
     (profile / "user.js").write_text("".join(
         f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in {**PREFS, **prefs}.items()))
     set_theme(home, theme)

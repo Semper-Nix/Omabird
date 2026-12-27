@@ -96,10 +96,7 @@ browser.tabs.onRemoved.addListener(tabId => enqueue(() => {
   return savePainted();
 }));
 
-browser.commands.onCommand.addListener(command => {
-  if (command === "next-account") browser.omabirdKeys.moveAccount(1);
-  if (command === "previous-account") browser.omabirdKeys.moveAccount(-1);
-});
+browser.commands.onCommand.addListener(command => browser.omabirdKeys.run(command));
 
 // Separate from the color queue, so neither feature can hold up the other.
 async function applyKeyboard() {

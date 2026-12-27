@@ -63,6 +63,20 @@ Thunderbird opens on your inbox with the folder list ready for the keyboard.
 | Right | Folders → emails → open email. Opens a closed account, folder or conversation first |
 | Left | Back again. Closes an open conversation first |
 | Alt+Down / Alt+Up | Next or previous account's inbox |
+| Alt+R | Mark the selected emails as read or unread |
+| Alt+T | Open the menu bar (File, Edit, View…) |
+| Alt+Shift+T | Show or hide the menu bar for good |
+
+**Other tabs:** press Left at the top of the folder list to reach the icon bar.
+Up and Down choose an icon, Enter opens it, and Right goes back into the tab. The
+arrow keys then work there too:
+
+- **Address Book and Tasks:** Left and Right move between the lists.
+- **Calendar:** the arrows move the selected day. In the day and week views, Up
+  and Down scroll the hours. Left moves a day here, so use F6 to leave.
+- **Chat:** Right goes from the list to the conversation.
+
+Tapping Alt by itself no longer opens the menu bar. Alt+T replaces it.
 
 To change the Alt shortcuts, open **Add-ons and Themes**, choose the gear menu,
 then **Manage Extension Shortcuts**.

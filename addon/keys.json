@@ -10,11 +10,11 @@
         "parameters": [{ "name": "enabled", "type": "boolean" }]
       },
       {
-        "name": "moveAccount",
+        "name": "run",
         "type": "function",
         "async": true,
-        "description": "Opens the inbox of the next (1) or previous (-1) account.",
-        "parameters": [{ "name": "step", "type": "integer" }]
+        "description": "Runs a shortcut by its name in manifest.json.",
+        "parameters": [{ "name": "command", "type": "string" }]
       }
     ]
   }

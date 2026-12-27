@@ -20,6 +20,18 @@
     "previous-account": {
       "suggested_key": { "default": "Alt+Up" },
       "description": "Go to the previous account's inbox"
+    },
+    "toggle-read": {
+      "suggested_key": { "default": "Alt+R" },
+      "description": "Mark the selected emails as read or unread"
+    },
+    "open-menu-bar": {
+      "suggested_key": { "default": "Alt+T" },
+      "description": "Open the menu bar"
+    },
+    "toggle-menu-bar": {
+      "suggested_key": { "default": "Alt+Shift+T" },
+      "description": "Show or hide the menu bar"
     }
   },
   "experiment_apis": {
