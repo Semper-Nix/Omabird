@@ -40,8 +40,21 @@ MAIL = [
 ]
 UNREAD = {1, 3}
 
+# More folders, to try keyboard navigation. "Projects.sbd" holds its subfolders.
+FOLDERS = {
+    "Test/Inbox": MAIL,
+    "Test/Receipts": [("Corner Books", "Your receipt", "Thanks for your order.\n")],
+    "Test/Travel": [("Rail Tickets", "Your booking", "Seat 14, window.\n"),
+                    ("Harbor Hotel", "See you soon", "Check-in is from 3 PM.\n")],
+    "Work/Inbox": [("Dana Lee", "Monday agenda", "Three short topics this week.\n"),
+                   ("Dana Lee", "Re: Budget draft", "Looks good to me.\n"),
+                   ("Omar Haddad", "Budget draft", "The draft is ready for a look.\n")],
+    "Work/Projects": [("Dana Lee", "Project kickoff", "Here is the plan.\n")],
+    "Work/Projects.sbd/Website": [("Omar Haddad", "New header", "Two options to compare.\n")],
+}
+
 PREFS = {
-    "mail.accountmanager.accounts": "account1,account2",
+    "mail.accountmanager.accounts": "account1,account2,account3",
     "mail.accountmanager.defaultaccount": "account2",
     "mail.accountmanager.localfoldersserver": "server1",
     "mail.account.account1.server": "server1",
@@ -68,6 +81,15 @@ PREFS = {
     "mail.smtp.defaultserver": "smtp1",
     "mail.smtpserver.smtp1.hostname": "localhost",
     "mail.smtpserver.smtp1.port": 9,
+    "mail.account.account3.server": "server3",
+    "mail.server.server3.type": "pop3",
+    "mail.server.server3.hostname": "localhost",
+    "mail.server.server3.port": 9,
+    "mail.server.server3.name": "work@example.com",
+    "mail.server.server3.userName": "work",
+    "mail.server.server3.login_at_startup": False,
+    "mail.server.server3.check_new_mail": False,
+    "mail.server.server3.directory-rel": "[ProfD]Mail/Work",
     "mailnews.default_sort_order": 2,
     # Skip first-run pages, and send all network traffic to a closed port.
     "app.donation.eoy.version.viewed": 999,
@@ -109,16 +131,20 @@ def set_theme(home, name):
     subprocess.run([str(REPO / "bin/omabird"), "sync"], env=environment(home), check=True)
 
 
-def write_mail(path):
+def write_mail(path, mail):
     now = datetime.now(timezone.utc)
     with path.open("wb") as box:
-        for i, (sender, subject, body) in enumerate(MAIL):
+        for i, (sender, subject, body) in enumerate(mail):
             message = EmailMessage()
             message["From"] = f"{sender} <{sender.split()[0].lower()}@example.com>"
             message["To"] = "Alex Example <alex@example.com>"
             message["Subject"] = subject
             message["Date"] = format_datetime(now - timedelta(hours=1 + 7 * i))
-            message["Message-ID"] = f"<sample{i}@example.com>"
+            message["Message-ID"] = f"<{path.name}{i}@example.com>"
+            # Join replies to their original, so there is a conversation to open.
+            for j, (_, original, _) in enumerate(mail):
+                if subject == f"Re: {original}":
+                    message["In-Reply-To"] = f"<{path.name}{j}@example.com>"
             message.set_content(body, subtype="html" if body.startswith("<") else "plain")
             box.write(b"From - Thu Jan  1 00:00:00 2026\nX-Mozilla-Status: %s\n"
                       b"X-Mozilla-Status2: 00000000\n" % (b"0000" if i in UNREAD else b"0001"))
@@ -127,10 +153,12 @@ def write_mail(path):
 
 def prepare(home, theme, **prefs):
     profile = home / "profile"
-    if not (profile / "Mail/Test/Inbox").is_file():
-        (profile / "Mail/Test").mkdir(parents=True, exist_ok=True)
-        (profile / "Mail/Local Folders").mkdir(exist_ok=True)
-        write_mail(profile / "Mail/Test/Inbox")
+    (profile / "Mail/Local Folders").mkdir(parents=True, exist_ok=True)
+    for folder, mail in FOLDERS.items():
+        path = profile / "Mail" / folder
+        if not path.is_file():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write_mail(path, mail)
     (profile / "user.js").write_text("".join(
         f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in {**PREFS, **prefs}.items()))
     set_theme(home, theme)

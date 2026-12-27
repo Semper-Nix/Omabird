@@ -1,6 +1,7 @@
 # Omabird
 
-Recolors Thunderbird whenever the Omarchy theme changes, without a restart.
+Recolors Thunderbird whenever the Omarchy theme changes, without a restart, and
+lets you move around your mail with the arrow keys.
 
 ![Thunderbird in the Tokyo Night theme](screenshots/tokyo-night.png)
 
@@ -45,10 +46,25 @@ Run `git pull` and `./bin/omabird setup` in the Omabird folder, then install the
 
 Remove Omabird in **Add-ons and Themes**, then run `./bin/omabird remove`.
 
+## Keyboard
+
+Thunderbird opens on your inbox with the folder list ready for the keyboard.
+
+| Key | What it does |
+| --- | --- |
+| Up / Down | Move through the folders or emails, or scroll the open email |
+| Right | Folders → emails → open email. Opens a closed account, folder or conversation first |
+| Left | Back again. Closes an open conversation first |
+| Alt+Down / Alt+Up | Next or previous account's inbox |
+
+To change the Alt shortcuts, open **Add-ons and Themes**, choose the gear menu,
+then **Manage Extension Shortcuts**.
+
 ## Options
 
-**Color emails and the compose window**, in the add-on's preferences, is on by
-default. Turn it off to theme only Thunderbird itself.
+**Arrow key navigation** and **Color emails and the compose window** are switches
+in the add-on's preferences. Both are on by default. Turn the second one off to
+theme only Thunderbird itself.
 
 ## What is not recolored
 
@@ -61,6 +77,11 @@ default. Turn it off to theme only Thunderbird itself.
   carries meaning.
 
 ## Permissions and privacy
+
+Thunderbird warns that Omabird has **full, unrestricted access** to Thunderbird
+and your computer. Normal add-on features cannot use plain arrow keys, so
+`addon/keys.js` runs inside Thunderbird itself. That file only looks at which
+list is focused, and moves the focus or changes the folder.
 
 `messagesRead` and `compose` are used only for coloring: Thunderbird requires
 them to add CSS to an open email or compose window. Omabird checks whether an
@@ -99,6 +120,10 @@ This is my first GitHub project, and I'm still learning. Contributions are
 welcome and encouraged: bug reports, fixes, ideas and code review all help.
 If you suggest a change, a short note on why it's better helps me learn from it.
 
+Improvements that make Thunderbird feel more like an "Omarchy" email client are
+especially welcome: better keyboard control, closer theme matching, or anything
+else that fits the way Omarchy works.
+
 Open an issue to report a problem or talk through an idea, or send a pull
 request. Please run the tests above first.
 
@@ -115,8 +140,9 @@ dev/testbird shots tokyo-night nord    # save screenshots to dist/screenshots
 dev/testbird reset                     # delete the test data
 ```
 
-Most colors are in `addon/experiment.css` and `addon/theme.js`. After an edit,
-close the test window and run `open` again to load it.
+Most colors are in `addon/experiment.css` and `addon/theme.js`, and the arrow keys
+are in `addon/keys.js`. After an edit, close the test window and run `open` again
+to load it.
 
 If you change how something looks, please include a screenshot. The ones in this
 README are in `screenshots/` and were made with `dev/testbird shots`.

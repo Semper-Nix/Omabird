@@ -14,6 +14,12 @@ function enqueue(job) {
   return queue;
 }
 
+// When an email is replaced while we are changing it, Thunderbird sometimes
+// never answers. Stop waiting then, so the queue keeps moving.
+function answered(promise) {
+  return Promise.race([promise, new Promise(resolve => setTimeout(resolve, 1000))]);
+}
+
 // Kept in session storage because Thunderbird may suspend this script and run
 // it again while tabs still contain our CSS.
 function savePainted() {
@@ -24,17 +30,18 @@ async function unpaint(tabId) {
   const css = painted[tabId];
   if (!css) return;
   delete painted[tabId];
-  await browser.scripting.removeCSS({ target: { tabId }, css, origin: "USER" }).catch(() => {});
+  await answered(browser.scripting.removeCSS({ target: { tabId }, css, origin: "USER" }))
+    .catch(() => {});
 }
 
 async function paint(tabId) {
   await unpaint(tabId);
   const css = bodyCss(palette);
+  painted[tabId] = css;
   try {
-    await browser.scripting.insertCSS({ target: { tabId }, css, origin: "USER" });
-    painted[tabId] = css;
+    await answered(browser.scripting.insertCSS({ target: { tabId }, css, origin: "USER" }));
   } catch {
-    // tab closed or showing something else
+    delete painted[tabId]; // tab closed or showing something else
   }
 }
 
@@ -54,8 +61,8 @@ async function apply(next) {
 async function scanOpenTabs() {
   for (const tab of await browser.tabs.query({})) {
     if (!["mail", "messageDisplay", "messageCompose"].includes(tab.type)) continue;
-    await browser.scripting
-      .executeScript({ target: { tabId: tab.id }, files: ["body.js"] })
+    await answered(browser.scripting
+      .executeScript({ target: { tabId: tab.id }, files: ["body.js"] }))
       .catch(() => {}); // no email open in this tab
   }
 }
@@ -89,7 +96,19 @@ browser.tabs.onRemoved.addListener(tabId => enqueue(() => {
   return savePainted();
 }));
 
+browser.commands.onCommand.addListener(command => {
+  if (command === "next-account") browser.omabirdKeys.moveAccount(1);
+  if (command === "previous-account") browser.omabirdKeys.moveAccount(-1);
+});
+
+// Separate from the color queue, so neither feature can hold up the other.
+async function applyKeyboard() {
+  const { keyboard } = await browser.storage.local.get("keyboard");
+  await browser.omabirdKeys.setEnabled(keyboard !== false);
+}
+
 browser.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.keyboard) applyKeyboard().catch(console.error);
   if (area !== "local" || !changes.colorMail) return;
   enqueue(async () => {
     colorMail = changes.colorMail.newValue !== false;
@@ -116,4 +135,5 @@ async function start() {
 }
 // Without this listener Thunderbird does not run this script after a restart.
 browser.runtime.onStartup.addListener(() => {});
+applyKeyboard().catch(console.error);
 enqueue(start);

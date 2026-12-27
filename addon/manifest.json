@@ -1,13 +1,33 @@
 {
   "manifest_version": 3,
   "name": "Omabird",
-  "version": "1.0",
-  "description": "Keeps Thunderbird's colors in sync with the current Omarchy theme.",
+  "version": "1.1",
+  "description": "Matches Thunderbird to the current Omarchy theme and adds arrow key navigation.",
   "browser_specific_settings": {
     "gecko": { "id": "omabird@omarchy.local", "strict_min_version": "140.0" }
   },
   "permissions": ["theme", "storage", "nativeMessaging", "scripting", "messagesRead", "compose"],
   "background": { "scripts": ["theme.js", "background.js"] },
+  "commands": {
+    "next-account": {
+      "suggested_key": { "default": "Alt+Down" },
+      "description": "Go to the next account's inbox"
+    },
+    "previous-account": {
+      "suggested_key": { "default": "Alt+Up" },
+      "description": "Go to the previous account's inbox"
+    }
+  },
+  "experiment_apis": {
+    "omabirdKeys": {
+      "schema": "keys.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["omabirdKeys"]],
+        "script": "keys.js"
+      }
+    }
+  },
   "options_ui": { "page": "options.html" },
   "theme_experiment": {
     "stylesheet": "experiment.css",
