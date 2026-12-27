@@ -39,8 +39,14 @@ They record where this folder is, so run `setup` again if you move it.
 
 ## Update
 
-Run `git pull` and `./bin/omabird setup` in the Omabird folder, then install the
-`omabird.xpi` from the latest release over the old one.
+From version 1.1.1 on, Thunderbird updates the add-on by itself. To update from
+1.0 or 1.1, install the `omabird.xpi` from the latest release over the old one.
+
+The helper is not part of that. If the release notes say it changed, run
+`git pull` and `./bin/omabird setup` in the Omabird folder.
+
+To turn automatic updates off, open Omabird in **Add-ons and Themes** and set
+**Allow automatic updates** to **Off**.
 
 ## Remove
 
@@ -86,7 +92,8 @@ list is focused, and moves the focus or changes the folder.
 `messagesRead` and `compose` are used only for coloring: Thunderbird requires
 them to add CSS to an open email or compose window. Omabird checks whether an
 email is plain or designed. It never reads or sends the text, makes no network
-requests, and never changes an email you send.
+requests, and never changes an email you send. Thunderbird itself contacts GitHub
+to look for new versions of Omabird, unless you turn automatic updates off.
 
 ## Troubleshooting
 
