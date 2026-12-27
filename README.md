@@ -1,13 +1,14 @@
 # Omabird
 
 Recolors Thunderbird whenever the Omarchy theme changes, without a restart, and
-lets you move around your mail with the arrow keys.
+lets you move around your mail with the arrow keys. Unread emails stand out in
+your theme's accent color.
 
-![Thunderbird in the Tokyo Night theme](screenshots/tokyo-night.png)
+![Thunderbird in the Ethereal theme](screenshots/ethereal.png)
 
-| Catppuccin Latte | Gruvbox |
+| Hackerman | Anduril Bluechip |
 | --- | --- |
-| ![Thunderbird in the Catppuccin Latte theme](screenshots/catppuccin-latte.png) | ![Thunderbird in the Gruvbox theme](screenshots/gruvbox.png) |
+| ![Thunderbird in the Hackerman theme](screenshots/hackerman.png) | ![Thunderbird in the Anduril Bluechip theme](screenshots/anduril-bluechip.png) |
 
 Needs Omarchy 4 and the regular Arch package of Thunderbird, version 140 or
 newer. Flatpak and Snap are not supported.
